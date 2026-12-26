@@ -1,20 +1,20 @@
 /* Self-hosted, so a cold load needs no third-party round trip before text can
-   be styled. Latin subsets as served by Google Fonts; Archivo is one variable
-   file covering 400–700. All three families are SIL OFL — see fonts/README.md. */
+   be styled. Latin subsets as served by Google Fonts; Plex Sans is one variable
+   file covering 400–700. All are SIL OFL — see fonts/README.md. */
 @font-face {
-  font-family: Archivo;
+  font-family: "IBM Plex Sans";
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
-  src: url("fonts/archivo-latin-var.woff2") format("woff2");
+  src: url("fonts/plex-sans-latin-var.woff2") format("woff2");
 }
 
 @font-face {
-  font-family: Newsreader;
+  font-family: "IBM Plex Serif";
   font-style: normal;
   font-weight: 300;
   font-display: swap;
-  src: url("fonts/newsreader-latin-300.woff2") format("woff2");
+  src: url("fonts/plex-serif-latin-300.woff2") format("woff2");
 }
 
 @font-face {
@@ -34,35 +34,45 @@
 }
 
 :root {
+  color-scheme: light dark;
+
   --paper: #f4f1e8;
   --ink: #171612;
   --ink-70: #3c3830;
   --ink-50: #6d675a;
+  --rule: #171612;
+  --hairline: #d9d3c3;
+  --accent: #27498c;
+  --image-ring: transparent;
 
   /* Webfont first, then a full system stack — the fallback is what renders
      during the swap, so it needs to stand on its own. */
-  --sans: Archivo, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
+  --sans:
+    "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica,
     Arial, sans-serif;
-  --serif: Newsreader, Georgia, "Times New Roman", ui-serif, serif;
-  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas,
-    monospace;
+  --serif: "IBM Plex Serif", Georgia, "Times New Roman", ui-serif, serif;
+  --mono:
+    "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  --pad-x: clamp(20px, 5vw, 76px);
-  --content-max: 60rem;
-  --gap-role: clamp(46px, 6vw, 88px);
-  --nav-lift: clamp(96px, calc(50svh - 220px), 280px);
-  --nav-height: 76px;
-  --section-heading-gap: clamp(40px, 4.5vw, 64px);
+  --content-max: 960px;
+  --pad-x: 24px;
+  --gap-section: 56px;
+  --gap-column: 48px;
+}
 
-  --t-name: clamp(38px, 5.6vw, 78px);
-  --t-lede: clamp(19px, 2.5vw, 30px);
-  --t-company: clamp(22px, 2.9vw, 34px);
-  --t-body: clamp(15px, 1.8vw, 18px);
-  --t-meta: clamp(12px, 1.4vw, 14px);
-
-  /* One text column shared by role copy and the right-hand date column, so
-     dates land on the same edge the prose does. */
-  --measure: calc(44 * var(--t-body));
+/* Follows the system setting. Limited to screens so a dark system still prints
+   dark text on white. The images are dark themselves, hence the ring. */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    --paper: #171613;
+    --ink: #ece8dd;
+    --ink-70: #c8c2b4;
+    --ink-50: #9a9384;
+    --rule: #6b6558;
+    --hairline: #33302a;
+    --accent: #a3bbec;
+    --image-ring: #4d493f;
+  }
 }
 
 * {
@@ -87,11 +97,10 @@ html {
     animation: page-in 420ms ease-out both;
   }
 
-  /* Held behind a class the script adds on load. The nav links leave #work or
-     #contact in the URL, and if smooth is already active when the page loads
-     with a fragment the browser *animates* the jump to it — so every refresh
-     replayed a long scroll from the top. Deferring it keeps the initial jump
-     instant and only makes in-page clicks smooth. */
+  /* Held behind a class the script adds on load. The nav links leave a fragment
+     in the URL, and if smooth is already active when the page loads with one
+     the browser *animates* the jump to it — so every refresh would replay a
+     long scroll from the top. */
   html.is-ready {
     scroll-behavior: smooth;
   }
@@ -105,193 +114,137 @@ body {
   text-wrap: pretty;
 }
 
+main {
+  max-width: calc(var(--content-max) + 2 * var(--pad-x));
+  margin-inline: auto;
+  padding: 48px var(--pad-x) 64px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  box-shadow: 0 0 0 1px var(--image-ring);
+}
+
 a {
-  color: inherit;
-  text-decoration-color: var(--ink);
+  color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
 
 a:hover {
-  color: var(--ink-50);
+  color: var(--ink);
 }
 
 a:focus-visible {
   border-radius: 2px;
-  outline: 2px solid var(--ink);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
 }
 
-.body {
-  width: 100%;
-  max-width: calc(var(--content-max) + var(--pad-x) + var(--pad-x));
-  margin-inline: auto;
-  padding: clamp(30px, 5vw, 76px) var(--pad-x);
-}
-
-.intro {
-  display: flex;
-  align-items: center;
-  min-height: 100svh;
-  padding-block: clamp(48px, 8vh, 96px);
-}
-
-/* Without this the flex item shrink-wraps to the lede's measure and the
-   portrait floats short of the content edge every other section aligns to. */
-.intro-content {
-  width: 100%;
-}
+/* Intro */
 
 .intro-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: clamp(24px, 5vw, 72px);
+  gap: 24px;
 }
 
 .name {
-  margin: 0;
-  font-size: var(--t-name);
+  font-size: 42px;
   font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.94;
+  letter-spacing: -0.035em;
+  line-height: 0.96;
 }
 
 .portrait {
-  width: clamp(88px, 11vw, 160px);
-  height: auto;
-  aspect-ratio: 1;
   flex: none;
+  width: 84px;
+  height: 84px;
   border-radius: 50%;
   object-fit: cover;
 }
 
 .lede {
-  max-width: 27em;
-  margin: 34px 0 0;
+  max-width: 31em;
+  margin-top: 32px;
   font-family: var(--serif);
-  font-size: var(--t-lede);
+  font-size: 21px;
   font-weight: 300;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
 .note {
-  max-width: 43em;
-  margin: 32px 0 0;
+  max-width: 44em;
+  margin-top: 24px;
   color: var(--ink-70);
   font-family: var(--mono);
-  font-size: var(--t-meta);
-  line-height: 2.1;
+  font-size: 14px;
+  line-height: 1.8;
 }
 
-.site-flow {
-  margin-top: calc(-1 * var(--nav-lift));
+.site-nav,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 14px;
 }
 
 .site-nav {
-  position: sticky;
-  z-index: 10;
-  top: 0;
-  height: var(--nav-height);
-  margin-bottom: calc(var(--nav-lift) - var(--nav-height));
-  background: var(--paper);
-}
-
-.site-nav-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  max-width: calc(var(--content-max) + var(--pad-x) + var(--pad-x));
-  height: 100%;
-  margin-inline: auto;
-  padding-inline: var(--pad-x);
-}
-
-.menu-links {
-  display: flex;
-  gap: 32px;
-}
-
-.nav-link {
-  font-family: var(--mono);
-  font-size: 13px;
+  gap: 0 22px;
+  margin-top: 20px;
   font-weight: 500;
+}
+
+/* Comfortable touch targets without moving the text. */
+.site-nav a,
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.site-nav a {
   text-decoration: none;
 }
 
-/* visibility keeps it out of the tab order while hidden, and transitioning it
-   alongside opacity lets the fade-out finish before it disappears. */
-.home-link {
-  width: 44px;
-  height: 44px;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 240ms ease, visibility 240ms;
-}
+/* Sections */
 
-.site-nav.is-docked .home-link {
-  opacity: 1;
-  visibility: visible;
-}
-
-.home-link img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
+.section {
+  margin-top: var(--gap-section);
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
 }
 
 .section-label {
-  margin: 0;
-  color: var(--ink-70);
+  color: var(--accent);
   font-family: var(--mono);
-  font-size: clamp(15px, 1.4vw, 17px);
+  font-size: 15px;
   font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.2;
+  letter-spacing: 0.1em;
+  line-height: 1.3;
   text-transform: uppercase;
 }
 
-#work,
-#contact {
-  scroll-margin-top: var(--nav-height);
-}
-
-.roles {
-  display: flex;
-  flex-direction: column;
-  padding-block: clamp(52px, 7vw, 104px) clamp(72px, 9vw, 132px);
-}
-
-.roles .section-label {
-  margin-bottom: var(--section-heading-gap);
-}
-
-.role + .role {
-  margin-top: var(--gap-role);
-}
-
-.role-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 18px;
-  max-width: var(--measure);
-}
-
-.company,
-.school h3 {
-  margin: 0;
-  font-size: var(--t-company);
+.company {
+  font-size: 28px;
   font-weight: 600;
   letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
-/* Nine underlined headings in a row is a lot of texture; keep the affordance
-   for hover and keyboard focus instead. */
+/* A page of underlined headings is a lot of texture; keep the affordance for
+   hover and keyboard focus instead. */
 .company a {
+  color: inherit;
   text-decoration: none;
 }
 
@@ -300,235 +253,292 @@ a:focus-visible {
   text-decoration: underline;
 }
 
+.alias {
+  margin-left: 0.12em;
+  color: var(--ink-50);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
 .title,
-.years {
+.years,
+.stack {
   font-family: var(--mono);
-  font-size: 12px;
 }
 
 .title {
   color: var(--ink-70);
 }
 
+.years,
+.stack {
+  color: var(--ink-50);
+}
+
 .years {
-  margin-left: auto;
-  color: var(--ink-50);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.role p {
-  max-width: var(--measure);
-  margin: 16px 0 0;
-  font-size: var(--t-body);
-  line-height: 1.6;
+/* Work: the two most recent roles at full size, the rest in a compact grid */
+
+.recent .role {
+  margin-top: 32px;
 }
 
-.role p.stack {
-  max-width: none;
-  margin: 14px 0 0;
-  color: var(--ink-50);
-  font-family: var(--mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  line-height: 1.6;
-}
-
-.school {
-  padding-block: clamp(76px, 9vw, 128px);
-}
-
-.school h3 {
-  margin-top: var(--section-heading-gap);
-}
-
-/* One row per programme, dates in the same right-hand column the work entries
-   use — the two used to share a single dense line. */
-.programmes {
-  max-width: var(--measure);
-  margin: 26px 0 0;
-  padding: 0;
-  font-size: var(--t-body);
-  list-style: none;
-}
-
-.programmes li {
+.recent .role-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 4px 18px;
+  gap: 8px 18px;
+  font-size: 14px;
+}
+
+.recent .company {
+  flex-basis: 100%;
+}
+
+.recent .years {
+  margin-left: auto;
+}
+
+.recent p {
+  max-width: 40em;
+  margin-top: 14px;
+  font-size: 17px;
   line-height: 1.6;
 }
 
-.programmes li + li {
+.recent .stack {
+  max-width: none;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.earlier {
+  display: grid;
+  column-gap: var(--gap-column);
+  margin-top: 40px;
+}
+
+.earlier .role {
+  padding: 24px 0 26px;
+  border-top: 1px solid var(--hairline);
+}
+
+.earlier .role-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 5px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.earlier .company {
+  font-size: 20px;
+}
+
+.earlier .title {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+
+.earlier p {
   margin-top: 12px;
-}
-
-/* Same prose treatment as the work entries — an institution is the same tier of
-   information as an employer, so it shouldn't read as metadata. */
-.school p {
-  max-width: var(--measure);
-  margin: 30px 0 0;
-  font-size: var(--t-body);
-  line-height: 1.6;
-}
-
-.contact {
-  display: flex;
-  flex-direction: column;
-  padding-block: clamp(76px, 9vw, 128px);
-}
-
-.contact .section-label {
-  margin-bottom: var(--section-heading-gap);
-}
-
-.contact .links {
-  margin-top: 28px;
-}
-
-.contact p {
-  max-width: 29em;
-  margin: 0;
-  font-family: var(--serif);
-  font-size: clamp(18px, 2.2vw, 25px);
-  font-weight: 300;
+  font-size: 16px;
   line-height: 1.55;
 }
 
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  font-family: var(--mono);
-  font-size: 12px;
+/* Projects */
+
+.project {
+  display: grid;
+  gap: 24px var(--gap-column);
+  margin-top: 32px;
 }
 
-/* 768, not 640: below this the three-column role head no longer fits and the
-   date wraps to a line of its own. */
-@media (max-width: 767px) {
+.project-text p {
+  margin-top: 14px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.project-text .project-link {
+  margin-top: 12px;
+  line-height: normal;
+}
+
+.project-image {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.project-more {
+  color: var(--ink-70);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* Education and contact */
+
+.school h3 {
+  margin-top: 24px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.school p {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+.school .years {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: normal;
+}
+
+.contact p {
+  margin-top: 20px;
+}
+
+.email {
+  font-family: var(--serif);
+  font-size: clamp(21px, 6.9vw, 27px);
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.links {
+  gap: 0 28px;
+  margin-top: 10px;
+}
+
+@media (min-width: 768px) {
   :root {
-    --gap-role: 68px;
-    --nav-lift: clamp(64px, calc(50svh - 224px), 190px);
-    --nav-height: 64px;
-    --pad-x: 28px;
-    --section-heading-gap: 38px;
+    --pad-x: 64px;
+    --gap-section: 88px;
   }
 
-  .body {
-    padding-inline: 28px;
-  }
-
-  .intro {
-    padding-block: 40px;
-  }
-
-  .portrait {
-    width: clamp(76px, 24vw, 96px);
+  main {
+    padding-block: 96px;
   }
 
   .name {
-    font-size: 42px;
+    font-size: 72px;
+  }
+
+  .portrait {
+    width: 112px;
+    height: 112px;
   }
 
   .lede {
-    margin-top: 48px;
-    font-size: 21px;
-    line-height: 1.5;
+    margin-top: 36px;
+    font-size: 28px;
   }
 
   .note {
-    margin-top: 38px;
+    font-size: 15px;
+  }
+
+  .site-nav {
+    column-gap: 32px;
+    margin-top: 28px;
+  }
+
+  .company {
+    font-size: 34px;
+  }
+
+  .recent .role {
+    margin-top: 40px;
+  }
+
+  .recent .company {
+    flex-basis: auto;
+  }
+
+  .recent p,
+  .project-text p {
+    font-size: 18px;
+  }
+
+  .recent .stack {
     font-size: 13px;
-    line-height: 1.95;
   }
 
-  .nav-link {
-    font-size: 14px;
+  .earlier,
+  .closing {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gap-column);
   }
 
-  .home-link {
-    width: 40px;
-    height: 40px;
+  .earlier {
+    margin-top: 56px;
   }
 
-  .roles {
-    padding-block: 50px 92px;
+  .project {
+    grid-template-columns: minmax(0, 1fr) 42.5%;
+    grid-template-rows: auto 1fr;
+    row-gap: 28px;
+    margin-top: 40px;
   }
 
-  .role-head {
-    display: block;
+  .project-image {
+    grid-row: 1 / span 2;
+    grid-column: 2;
   }
 
-  .role-head .title,
-  .role-head .years {
-    display: block;
-    margin-top: 8px;
-  }
-
-  .role p {
-    margin-top: 20px;
-  }
-
-  /* The date drops onto its own line here, so each programme needs more room
-     around it to stay readable as one unit. */
-  .programmes li + li {
-    margin-top: 26px;
-  }
-
-  .school p {
-    margin-top: 36px;
-  }
-
-  .school,
-  .contact {
-    padding-block: 68px 88px;
-  }
-
-  .years {
-    width: 100%;
-    margin-left: 0;
+  /* Half a column wide here, so it grows with the column until it reaches the
+     full size. */
+  .email {
+    font-size: clamp(25px, 4.2vw - 7px, 33px);
   }
 }
 
 @media print {
   :root {
     --paper: #fff;
+    --pad-x: 0px;
+    --gap-section: 9mm;
   }
 
   @page {
-    margin: 12mm;
+    margin: 14mm;
   }
 
   body {
-    font-size: 10pt;
+    animation: none;
   }
 
-  .body {
-    padding: 8mm 10mm;
-  }
-
-  .intro {
-    display: block;
-    min-height: 0;
-    padding-block: 12mm;
+  main {
+    padding-block: 0;
   }
 
   .site-nav {
     display: none;
   }
 
-  .site-flow {
-    margin-top: 0;
-  }
-
-  .role + .role {
-    margin-top: 8mm;
-  }
-
   .role,
-  .school,
-  .contact {
+  .project,
+  .closing .section {
     break-inside: avoid;
+  }
+
+  .section-label,
+  .company {
+    break-after: avoid;
+  }
+
+  .project-image {
+    max-width: 80mm;
   }
 
   a {

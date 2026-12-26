@@ -7,8 +7,8 @@ modern browser User-Agent and pulling the `latin` `@font-face` src.
 
 | File | Family | Weights | Upstream |
 | --- | --- | --- | --- |
-| `archivo-latin-var.woff2` | Archivo | 400–700 (variable) | https://fonts.google.com/specimen/Archivo |
-| `newsreader-latin-300.woff2` | Newsreader | 300 | https://fonts.google.com/specimen/Newsreader |
+| `plex-sans-latin-var.woff2` | IBM Plex Sans | 400–700 (variable) | https://fonts.google.com/specimen/IBM+Plex+Sans |
+| `plex-serif-latin-300.woff2` | IBM Plex Serif | 300 | https://fonts.google.com/specimen/IBM+Plex+Serif |
 | `plex-mono-latin-400.woff2` | IBM Plex Mono | 400 | https://fonts.google.com/specimen/IBM+Plex+Mono |
 | `plex-mono-latin-500.woff2` | IBM Plex Mono | 500 | https://fonts.google.com/specimen/IBM+Plex+Mono |
 
